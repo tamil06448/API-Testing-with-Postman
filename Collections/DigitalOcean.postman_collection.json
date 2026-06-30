@@ -1,0 +1,156 @@
+{
+  "info": {
+    "_postman_id": "779f1b02-8211-4c69-b320-15e451f62914",
+    "name": "DigitalOcean",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "28991411"
+  },
+  "item": [
+    {
+      "name": "put-demo-prism-db",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{DIGITALOCEAN_TOKEN}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n        \"name\": \"demo-prism\",\r\n        \"status\": \"succeeded\",\r\n        \"inbound_rules\": [\r\n            {\r\n                \"protocol\": \"icmp\",\r\n                \"ports\": \"0\",\r\n                \"sources\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"22\",\r\n                \"sources\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"80\",\r\n                \"sources\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"3000\",\r\n                \"sources\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"5432\",\r\n                \"sources\": {\r\n                    \"addresses\": [\r\n                        \"157.51.71.95/32\",\r\n                        \"103.146.216.233/32\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"5432\",\r\n                \"sources\": {\r\n                    \"droplet_ids\": [\r\n                        248487575,\r\n                        299998059,\r\n                        399661199,\r\n                        427547105,\r\n                        438740344\r\n                    ],\r\n                    \"tags\": [\r\n                        \"prism-cmms-api\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"5432\",\r\n                \"sources\": {\r\n                    \"droplet_ids\": [\r\n                        445642519\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"8081\",\r\n                \"sources\": {\r\n                    \"addresses\": [\r\n                        \"49.207.221.252\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"8081\",\r\n                \"sources\": {\r\n                    \"droplet_ids\": [\r\n                        248487575,\r\n                        299998059,\r\n                        399661199,\r\n                        427547105,\r\n                        438740344,\r\n                        445642519\r\n                    ],\r\n                    \"tags\": [\r\n                        \"prism-cmms-api\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"27017\",\r\n                \"sources\": {\r\n                    \"droplet_ids\": [\r\n                        445642519\r\n                    ]\r\n                }\r\n            }\r\n        ],\r\n        \"outbound_rules\": [\r\n            {\r\n                \"protocol\": \"icmp\",\r\n                \"ports\": \"0\",\r\n                \"destinations\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"0\",\r\n                \"destinations\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"udp\",\r\n                \"ports\": \"0\",\r\n                \"destinations\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            }\r\n        ],\r\n        \"created_at\": \"2024-09-28T14:57:07Z\",\r\n        \"droplet_ids\": [],\r\n        \"tags\": [],\r\n        \"pending_changes\": []\r\n    }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://api.digitalocean.com/v2/firewalls/23f95a37-48c5-453b-931c-503f93f59103",
+          "protocol": "https",
+          "host": [
+            "api",
+            "digitalocean",
+            "com"
+          ],
+          "path": [
+            "v2",
+            "firewalls",
+            "23f95a37-48c5-453b-931c-503f93f59103"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "get-demo-prism-db",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{DIGITALOCEAN_TOKEN}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.digitalocean.com/v2/firewalls/23f95a37-48c5-453b-931c-503f93f59103",
+          "protocol": "https",
+          "host": [
+            "api",
+            "digitalocean",
+            "com"
+          ],
+          "path": [
+            "v2",
+            "firewalls",
+            "23f95a37-48c5-453b-931c-503f93f59103"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "get-live-db",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{DIGITALOCEAN_TOKEN}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.digitalocean.com/v2/firewalls/9dabe986-718a-463e-b48c-d1f6e8793fea",
+          "protocol": "https",
+          "host": [
+            "api",
+            "digitalocean",
+            "com"
+          ],
+          "path": [
+            "v2",
+            "firewalls",
+            "9dabe986-718a-463e-b48c-d1f6e8793fea"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "put-live-db",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{DIGITALOCEAN_TOKEN}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n        \"name\": \"pgdb\",\r\n        \"status\": \"succeeded\",\r\n        \"inbound_rules\": [\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"5432\",\r\n                \"sources\": {\r\n                    \"addresses\": [\r\n                        \"103.146.216.234/32\",\r\n                        \"157.51.75.97/32\",\r\n                        \"223.237.185.49/32\",\r\n                        \"103.146.216.234/32\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"5432\",\r\n                \"sources\": {\r\n                    \"droplet_ids\": [\r\n                        299998059\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"5432\",\r\n                \"sources\": {\r\n                    \"droplet_ids\": [\r\n                        399661199\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"5432\",\r\n                \"sources\": {\r\n                    \"droplet_ids\": [\r\n                        427547105,\r\n                        438740344\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"5432\",\r\n                \"sources\": {\r\n                    \"droplet_ids\": [\r\n                        445642519\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"5432\",\r\n                \"sources\": {\r\n                    \"tags\": [\r\n                        \"prism-cmms-api\",\r\n                        \"prism-java-server\"\r\n                    ]\r\n                }\r\n            }\r\n        ],\r\n        \"outbound_rules\": [\r\n            {\r\n                \"protocol\": \"icmp\",\r\n                \"ports\": \"0\",\r\n                \"destinations\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"tcp\",\r\n                \"ports\": \"0\",\r\n                \"destinations\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            },\r\n            {\r\n                \"protocol\": \"udp\",\r\n                \"ports\": \"0\",\r\n                \"destinations\": {\r\n                    \"addresses\": [\r\n                        \"0.0.0.0/0\",\r\n                        \"::/0\"\r\n                    ]\r\n                }\r\n            }\r\n        ],\r\n        \"created_at\": \"2024-08-28T06:47:44Z\",\r\n        \"droplet_ids\": [\r\n            441712084,\r\n            468319098\r\n        ],\r\n        \"tags\": [],\r\n        \"pending_changes\": []\r\n    }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://api.digitalocean.com/v2/firewalls/9dabe986-718a-463e-b48c-d1f6e8793fea",
+          "protocol": "https",
+          "host": [
+            "api",
+            "digitalocean",
+            "com"
+          ],
+          "path": [
+            "v2",
+            "firewalls",
+            "9dabe986-718a-463e-b48c-d1f6e8793fea"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
