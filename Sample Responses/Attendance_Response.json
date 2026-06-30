@@ -1,0 +1,8 @@
+{
+  "status": "success",
+  "attendanceId": 205,
+  "employeeId": 101,
+  "action": "Clock In",
+  "date": "2026-06-21",
+  "time": "09:00:00"
+}

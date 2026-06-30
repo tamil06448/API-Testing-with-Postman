@@ -1,0 +1,17 @@
+{
+  "status": "success",
+  "employees": [
+    {
+      "id": 101,
+      "name": "John Doe",
+      "department": "QA",
+      "status": "Active"
+    },
+    {
+      "id": 102,
+      "name": "Jane Smith",
+      "department": "Development",
+      "status": "Active"
+    }
+  ]
+}

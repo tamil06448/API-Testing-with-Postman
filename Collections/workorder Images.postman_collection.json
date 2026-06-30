@@ -1,0 +1,178 @@
+{
+  "info": {
+    "_postman_id": "7f3eb1a6-0474-4cd2-a87b-e050bad0bf20",
+    "name": "workorder Images",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "28991411"
+  },
+  "item": [
+    {
+      "name": "Photo T=1",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/photos?path=wo/photos/before/google-play-badge.png",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "photos"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "wo/photos/before/google-play-badge.png"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Photo T=2",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/photos?path=wr/photos/before/prism1.png",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "photos"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "wr/photos/before/prism1.png"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Photo T=3",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/photos?path=wo/3210/photos/before/Image-1692681791884.jpg",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "photos"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "wo/3210/photos/before/Image-1692681791884.jpg"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Photo T=4",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/photos?path=wr/828/photos/before/cancel_icon.png",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "photos"
+          ],
+          "query": [
+            {
+              "key": "path",
+              "value": "wr/828/photos/before/cancel_icon.png"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "status": "fail",
+  "code": 400,
+  "errors": [
+    {
+      "field": "email",
+      "message": "Email is required"
+    },
+    {
+      "field": "name",
+      "message": "Name must be at least 3 characters"
+    }
+  ]
+}

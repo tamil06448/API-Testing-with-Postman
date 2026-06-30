@@ -1,0 +1,541 @@
+{
+  "info": {
+    "_postman_id": "ea6f88be-420d-4be3-b8f8-de9acdf44105",
+    "name": "cloverleaf",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "28991411"
+  },
+  "item": [
+    {
+      "name": "customers",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/customers",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "customers"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "facilities",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/facilities",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "facilities"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "assets",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "123456",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "veeralakshmanan@daacoworks.com",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/Assets/?",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "Assets",
+            ""
+          ],
+          "query": [
+            {
+              "key": "",
+              "value": null
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "assets_customer",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/assets?customer=46&infoType=basic",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "assets"
+          ],
+          "query": [
+            {
+              "key": "customer",
+              "value": "46"
+            },
+            {
+              "key": "infoType",
+              "value": "basic"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "asset_document",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "123456",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "veeralakshmanan@daacoworks.com",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/assets/100/docs?infoType=list",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "assets",
+            "100",
+            "docs"
+          ],
+          "query": [
+            {
+              "key": "infoType",
+              "value": "list"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "asset_document uploaded",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "123456",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "veeralakshmanan@daacoworks.com",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/assets/100/docs?id=Parts_Used_31_3_2022.csv&tag=0",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "assets",
+            "100",
+            "docs"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "Parts_Used_31_3_2022.csv"
+            },
+            {
+              "key": "tag",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "parts_secCustomer",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/Parts/?customer=46",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "Parts",
+            ""
+          ],
+          "query": [
+            {
+              "key": "customer",
+              "value": "46"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "parts",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n\"data\": [\r\n    { \r\n        \"name\": \"Secc parts\",\r\n        \"type\": \"type info\",\r\n        \"category\": \"category info\",\r\n        \"thresholdCount\": 5,\r\n        \"batches\": {\r\n        \"Batch 12\": {\r\n        \"availCount\": 130,\r\n        \"initialCount\": 130,\r\n        \"cost\": 100,\r\n        \"time\": 1686842984000,\r\n        \"storeLocation\": \"Banglore \",\r\n        \"partLocation\": \"Banglore \",\r\n        \"qr\": \"Batch 11\",\r\n        \"barCode\": \"12313\"\r\n        }\r\n    }\r\n}\r\n]\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/parts/",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "parts",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "part with new batches",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"data\":{\r\n        \"batches\" :{\r\n            \"batch10\":{\r\n                    \"availCount\": 50,\r\n                    \"initialCount\": 30,\r\n                    \"cost\": 10,\r\n                    \"time\": 1686842984000,\r\n                    \"storeLocation\": \"Banglore \",\r\n                    \"partLocation\": \"Banglore \",\r\n                    \"qr\": \"Batch 11\",\r\n                    \"barCode\": \"12333333\"\r\n            },\r\n            \"batch11\":{\r\n                    \"availCount\": 150,\r\n                    \"initialCount\": 130,\r\n                    \"cost\": 100,\r\n                    \"time\": 1686842984000,\r\n                    \"storeLocation\": \"Banglore \",\r\n                    \"partLocation\": \"Banglore \",\r\n                    \"qr\": \"Batch 12\",\r\n                    \"barCode\": \"12333333\"\r\n            }\r\n        },\r\n        \"batchAvailCount\": 200\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/parts/46",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "parts",
+            "46"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "workOrders_id",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/workOrders/16",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "workOrders",
+            "16"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "workOrder_status",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "// {\r\n//     \"action\" : \"submit\",\r\n//     \"data\": {\r\n//         \"parts\": {\r\n// \t\t\t\"userid\": {\r\n// \t\t\t\t\"assetid\": {\r\n// \t\t\t\t\t\"partid\": {\r\n// \t\t\t\t\t\t\"qty\": 5,\r\n// \t\t\t\t\t\t\"cost\": 100,\r\n// \t\t\t\t\t\t\t\"batch\": {\r\n// \t\t\t\t\t\t\t\t\"batch2\": {\r\n// \t\t\t\t\t\t\t\t\t\"tc\": 1000,\r\n// \t\t\t\t\t\t\t\t\t\"qty\": 5\r\n// \t\t\t\t\t\t\t\t}\r\n// \t\t\t\t\t\t\t}\r\n// \t\t\t\t\t}\r\n// \t\t\t\t}\r\n// \t\t\t},\r\n//         \"tRep\": {\r\n// \t\t\t\"user id\": {\r\n// \t\t\t\t\"asset id\": {\r\n// \t\t\t\t\t\"cc\": \"text\"\r\n// \t\t\t\t}\r\n// \t\t\t}\r\n// \t\t},\r\n//         \"hours\": {\r\n// \t\t\t\"user id\": {\r\n// \t\t\t\t\"hours\": \"hours In mins\"\r\n// \t\t\t}\r\n// \t\t},\r\n//         \"info\": {\r\n// \t\t\t\"subject\": \"subject\",\r\n// \t\t\t\"assetNames\": \"Customer A-1\"\r\n// \t\t}\r\n// \t\t}\r\n//     }\r\n// \t}\r\n\r\n{\r\n    \"action\" : \"start\",\r\n    \"info\": {\r\n\t\t\t\"subject\": \"Notification check 1\",\r\n\t\t\t\"assetNames\": \"Customer A-1\"\r\n\t\t}\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/workOrders/3107/status",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "workOrders",
+            "3107",
+            "status"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "workOrder_comments",
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"data\" : \"new1\",\r\n    \"info\" : {\r\n        \"subject\" : \"oil pump\",\r\n        \"assetNames\":\"Customer A-1\"\r\n    }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://cloverleaf-api.prismworks.io/v1/workOrders/3042/comments",
+          "protocol": "https",
+          "host": [
+            "cloverleaf-api",
+            "prismworks",
+            "io"
+          ],
+          "path": [
+            "v1",
+            "workOrders",
+            "3042",
+            "comments"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

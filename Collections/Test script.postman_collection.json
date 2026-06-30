@@ -1,0 +1,268 @@
+{
+  "info": {
+    "_postman_id": "293673ee-2661-4676-bf39-7e1771bd561b",
+    "name": "Test script",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "28991411"
+  },
+  "item": [
+    {
+      "name": " http://165.232.181.85:80/api/v2/workOrders",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "123456",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "veeralakshmanan@daacoworks.com",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"subject\": \"Postman without assets check\",\r\n  \"assets\": \",\",\r\n  \"priority\": \"Low\",\r\n  \"category\": \"Inspection\",\r\n  \"erId\": \"85,\",\r\n  \"sId\": \"87,\",\r\n  \"erCount\": 1,\r\n  \"manCount\": 1,\r\n  \"desc\": \"DHL\",\r\n  \"schedule\": \"once\",\r\n  \"due\": 1677522600000,\r\n  \"startDate\": 1677522600000,\r\n  \"bom\": {},\r\n  \"status\": \"Open\",\r\n  \"loc\": \"gate 1,\",\r\n  \"hours\": {},\r\n  \"crt\": 1677582928282,\r\n  \"parts\": {},\r\n  \"erName\": \"support\",\r\n  \"sIdName\": \"vl\",\r\n  \"tasks\": {\r\n    \"100\": [\r\n      48,\r\n      49,\r\n      1,\r\n      2\r\n    ]\r\n  },\r\n  \"notes\": [],\r\n  \"photos\": {\r\n    \"before\": []\r\n  },\r\n  \"startTime\": 1677582928283,\r\n  \"bdFlag\": false,\r\n  \"mIdx\": 2302,\r\n  \"cc\": {},\r\n  \"bomIds\": \",\",\r\n  \"preApp\": \"111,\",\r\n  \"postApp\": \"111,\",\r\n  \"scId\": 0,\r\n  \"facility\": \"Unit-4\",\r\n  \"tasksGrp\": {\r\n    \"100\": [\r\n      \"63a963351cf9f25d17029c80\"\r\n    ]\r\n  },\r\n  \"ordered\": false,\r\n  \"cId\": 73,\r\n  \"uId\": 76,\r\n  \"own\": \"85,87,111,\",\r\n  \"priNum\": 1,\r\n  \"catNum\": 3,\r\n  \"staNum\": 21\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://165.232.181.85:80/api/v2/workOrders",
+          "protocol": "http",
+          "host": [
+            "165",
+            "232",
+            "181",
+            "85"
+          ],
+          "port": "80",
+          "path": [
+            "api",
+            "v2",
+            "workOrders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://165.232.181.85:80/api/v3/workOrders/2796",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// pm.test(\"Status code is 200\", function () {\r",
+              "//     pm.response.to.have.status(200);\r",
+              "// });\r",
+              "pm.test(\"Workorder Body matches status\", () => {\r",
+              "    pm.expect(pm.response.text()).to.include(\"status\");\r",
+              "});\r",
+              "pm.test(\"Workorder Body matches assets\", function () {\r",
+              "    pm.expect(pm.response.text()).to.include(\"assets\");\r",
+              "});\r",
+              "// pm.test(\"Response time is less than 200ms\", () => {\r",
+              "//     pm.expect(pm.response.responseTime).to.be.below(200);\r",
+              "// });\r",
+              "// pm.test(\"Workorder location string\",function () {\r",
+              "//     pm.expect(pm.response.text()).to.include(pm.iterationData.get(\"subject\"));\r",
+              "//     console.log(pm.iterationData.get(\"subject\"))\r",
+              "// });\r",
+              "// pm.test(\"Body matches string\", function () {\r",
+              "//     pm.expect(pm.response.text()).to.include(pm.iterationData.get(\"status\"));\r",
+              "//     console.log(pm.response.text())\r",
+              "//     // console.log(pm.iterationData.get(\"status\"))\r",
+              "    \r",
+              "// });\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "123456",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "veeralakshmanan@daacoworks.com",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://165.232.181.85:80/api/v3/workOrders/13781",
+          "protocol": "http",
+          "host": [
+            "165",
+            "232",
+            "181",
+            "85"
+          ],
+          "port": "80",
+          "path": [
+            "api",
+            "v3",
+            "workOrders",
+            "13781"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": " http://165.232.181.85:80/api/v2/workOrders",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "123456",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "veeralakshmanan@daacoworks.com",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"subject\": \"Postman with assets check\",\r\n  \"assets\": \"100,\",\r\n  \"priority\": \"Low\",\r\n  \"category\": \"Inspection\",\r\n  \"erId\": \"85,\",\r\n  \"sId\": \"87,\",\r\n  \"erCount\": 1,\r\n  \"manCount\": 1,\r\n  \"desc\": \"DHL\",\r\n  \"schedule\": \"once\",\r\n  \"due\": 1677522600000,\r\n  \"startDate\": 1677522600000,\r\n  \"bom\": {},\r\n  \"status\": \"Open\",\r\n  \"loc\": \"gate 1,\",\r\n  \"hours\": {},\r\n  \"crt\": 1677582928282,\r\n  \"parts\": {},\r\n  \"erName\": \"support\",\r\n  \"sIdName\": \"vl\",\r\n  \"tasks\": {\r\n    \"100\": [\r\n      48,\r\n      49,\r\n      1,\r\n      2\r\n    ]\r\n  },\r\n  \"notes\": [],\r\n  \"photos\": {\r\n    \"before\": []\r\n  },\r\n  \"startTime\": 1677582928283,\r\n  \"bdFlag\": false,\r\n  \"mIdx\": 2302,\r\n  \"cc\": {},\r\n  \"bomIds\": \",\",\r\n  \"preApp\": \"111,\",\r\n  \"postApp\": \"111,\",\r\n  \"scId\": 0,\r\n  \"facility\": \"Unit-4\",\r\n  \"tasksGrp\": {\r\n    \"100\": [\r\n      \"63a963351cf9f25d17029c80\"\r\n    ]\r\n  },\r\n  \"ordered\": false,\r\n  \"cId\": 73,\r\n  \"uId\": 76,\r\n  \"own\": \"85,87,111,\",\r\n  \"priNum\": 1,\r\n  \"catNum\": 3,\r\n  \"staNum\": 21\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://165.232.181.85:80/api/v2/workOrders",
+          "protocol": "http",
+          "host": [
+            "165",
+            "232",
+            "181",
+            "85"
+          ],
+          "port": "80",
+          "path": [
+            "api",
+            "v2",
+            "workOrders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "http://165.232.181.85:80/api/v3/workOrders/2795",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Body matches Workorder assets\", function () {\r",
+              "    pm.expect(pm.response.text()).to.include(\"assets\");\r",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "password",
+              "value": "123456",
+              "type": "string"
+            },
+            {
+              "key": "username",
+              "value": "veeralakshmanan@daacoworks.com",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://165.232.181.85:80/api/v3/workOrders/2795",
+          "protocol": "http",
+          "host": [
+            "165",
+            "232",
+            "181",
+            "85"
+          ],
+          "port": "80",
+          "path": [
+            "api",
+            "v3",
+            "workOrders",
+            "2795"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

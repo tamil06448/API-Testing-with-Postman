@@ -1,0 +1,1543 @@
+{
+  "info": {
+    "_postman_id": "ad64bf83-1c82-4975-91e3-c744883e8061",
+    "name": "Attendance Next Action - Live 8081",
+    "description": "Collection of POST requests to test getAttendanceNextAction across core and edge scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "28991411"
+  },
+  "item": [
+    {
+      "name": "Attendance Next Action Tests",
+      "item": [
+        {
+          "name": "No Data - Should show Clock In",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: { day: getTimestamp(\"22-08-2025 12:00 AM\", 10), data: { \"1\": {} } },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"22-08-2025 09:30 PM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Day difference >=2",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"01-08-2025 12:31 PM\", 13), et: getTimestamp(\"01-08-2025 04:45 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"01-08-2025 04:46 PM\", 13), et: getTimestamp(\"01-08-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"01-08-2025 09:01 PM\", 13), et: getTimestamp(\"02-08-2025 12:30 PM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"22-08-2025 12:00 AM\", 10),",
+                  "    data: { \"1\": { \"A\": { i: getTimestamp(\"19-08-2025 08:10 AM\", 10) } } }",
+                  "  },",
+                  "  facilityId: 2,",
+                  "  liveShifts,",
+                  "//   currentTimeEpoch: getTimestamp(\"02-08-2025 09:00 AM\", 10)",
+                  "currentTimeEpoch: getTimestamp(\"22-08-2025 12:40 PM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Day diff=1, no clock-out, cross-midnight consecutive (3→1)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "    const [datePart, timePart, period] = dateStr.split(' ');",
+                  "    const [day, month, year] = datePart.split('-');",
+                  "    let [hour, minute] = timePart.split(':');",
+                  "    hour = parseInt(hour, 10);",
+                  "    minute = parseInt(minute, 10);",
+                  "    if (period === 'PM' && hour !== 12) hour += 12;",
+                  "    else if (period === 'AM' && hour === 12) hour = 0;",
+                  "    const date = new Date(year, month - 1, day, hour, minute);",
+                  "    if (timestampType === 13) return date.getTime();               // ms",
+                  "    if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "    throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "    A: { st: getTimestamp(\"01-08-2025 01:31 PM\", 13), et: getTimestamp(\"01-08-2025 04:45 PM\", 13) },",
+                  "    B: { st: getTimestamp(\"01-08-2025 04:46 PM\", 13), et: getTimestamp(\"01-08-2025 09:00 PM\", 13) },",
+                  "    C: { st: getTimestamp(\"01-08-2025 09:01 PM\", 13), et: getTimestamp(\"02-08-2025 01:30 PM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "    // attendanceData: {",
+                  "    //     day: getTimestamp(\"21-08-2025 12:00 AM\", 10),",
+                  "    //     data: { \"2\": { \"B\": { i: getTimestamp(\"21-08-2025 05:10 PM\", 10) } } }",
+                  "    // },",
+                  "    facilityId: 2,",
+                  "    liveShifts,",
+                  "    currentTimeEpoch: getTimestamp(\"22-08-2025 10:02 PM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "    pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "    pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Day diff=0, clocked in, same shift (10 min before end)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"02-08-2025 12:00 AM\", 10),",
+                  "    data: { \"1\": { \"A\": { i: getTimestamp(\"02-08-2025 08:10 AM\", 10) } } }",
+                  "  },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 01:50 PM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Day diff=0, clocked in, same shift (mid-shift)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"02-08-2025 12:00 AM\", 10),",
+                  "    data: { \"1\": { \"A\": { i: getTimestamp(\"02-08-2025 08:10 AM\", 10) } } }",
+                  "  },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 12:00 PM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Day diff=0, clock-out done, next shift active",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"02-08-2025 12:00 AM\", 10),",
+                  "    data: { \"1\": { \"A\": {",
+                  "      i: getTimestamp(\"02-08-2025 08:10 AM\", 10),",
+                  "      o: getTimestamp(\"02-08-2025 03:55 PM\", 10)",
+                  "    } } }",
+                  "  },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 04:15 PM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "No current shift (time outside all shifts)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: { day: getTimestamp(\"02-08-2025 12:00 AM\", 10), data: {} },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 07:00 AM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "No 'day' in attendanceData → treat as no prior data",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: { data: { \"1\": {} } },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 09:00 AM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Different facility has data, current facility empty → Clock In",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"02-08-2025 12:00 AM\", 10),",
+                  "    data: { \"2\": { \"A\": { i: getTimestamp(\"02-08-2025 08:10 AM\", 10) } } }",
+                  "  },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 09:00 AM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Day diff=0, consecutive (1→2) without clock-out → fill missed o/i",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"02-08-2025 12:00 AM\", 10),",
+                  "    data: { \"1\": { \"A\": { i: getTimestamp(\"02-08-2025 08:05 AM\", 10) } } }",
+                  "  },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 04:05 PM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Day diff=1, non-consecutive (3→2) next day → Clock In",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"01-08-2025 12:00 AM\", 10),",
+                  "    data: { \"1\": { \"C\": { i: getTimestamp(\"01-08-2025 11:10 PM\", 10) } } }",
+                  "  },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 04:10 PM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Overnight same shift across midnight (3 still active), no clock-out",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"01-08-2025 12:00 AM\", 10),",
+                  "    data: { \"1\": { \"C\": { i: getTimestamp(\"01-08-2025 11:10 PM\", 10) } } }",
+                  "  },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 01:00 AM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Exact boundary at shift start (active) → Clock In expected",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: { day: getTimestamp(\"02-08-2025 12:00 AM\", 10), data: { \"1\": {} } },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 08:00 AM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Exact boundary at shift end (not active) → next-shift rules",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"02-08-2025 12:00 AM\", 10),",
+                  "    data: { \"1\": { \"A\": { i: getTimestamp(\"02-08-2025 08:10 AM\", 10) } } }",
+                  "  },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 04:00 PM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Attendance has 'undefined' key under facility",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// --- Helper: timestamp builder (10 = sec, 13 = ms) ---",
+                  "function getTimestamp(dateStr, timestampType) {",
+                  "  const [datePart, timePart, period] = dateStr.split(' ');",
+                  "  const [day, month, year] = datePart.split('-');",
+                  "  let [hour, minute] = timePart.split(':');",
+                  "  hour = parseInt(hour, 10);",
+                  "  minute = parseInt(minute, 10);",
+                  "  if (period === 'PM' && hour !== 12) hour += 12;",
+                  "  else if (period === 'AM' && hour === 12) hour = 0;",
+                  "  const date = new Date(year, month - 1, day, hour, minute);",
+                  "  if (timestampType === 13) return date.getTime();               // ms",
+                  "  if (timestampType === 10) return Math.floor(date.getTime() / 1000); // sec",
+                  "  throw new Error(\"Invalid timestamp type. Use 10 or 13.\");",
+                  "}",
+                  "",
+                  "// --- Common liveShifts (A/B/C) ---",
+                  "const liveShifts = {",
+                  "  A: { st: getTimestamp(\"24-07-2025 07:01 AM\", 13), et: getTimestamp(\"24-07-2025 02:00 PM\", 13) },",
+                  "  B: { st: getTimestamp(\"24-07-2025 02:01 PM\", 13), et: getTimestamp(\"24-07-2025 09:00 PM\", 13) },",
+                  "  C: { st: getTimestamp(\"24-07-2025 09:01 PM\", 13), et: getTimestamp(\"25-07-2025 07:00 AM\", 13) }",
+                  "};",
+                  "",
+                  "",
+                  "const body = {",
+                  "  attendanceData: {",
+                  "    day: getTimestamp(\"02-08-2025 12:00 AM\", 10),",
+                  "    data: { \"1\": { \"undefined\": { i: getTimestamp(\"02-08-2025 08:10 AM\", 10) } } }",
+                  "  },",
+                  "  facilityId: 1,",
+                  "  liveShifts,",
+                  "  currentTimeEpoch: getTimestamp(\"02-08-2025 09:00 AM\", 10)",
+                  "};",
+                  "",
+                  "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });",
+                  "if (pm.request.body && pm.request.body.mode !== 'raw') {",
+                  "  pm.request.body.update({ mode: 'raw', raw: JSON.stringify(body) });",
+                  "} else {",
+                  "  pm.request.body.update(JSON.stringify(body));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic smoke check",
+                  "pm.test('Response is JSON', function () {",
+                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.include('application/json');",
+                  "});",
+                  "pm.test('Has buttonText/action fields', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('buttonText');",
+                  "  pm.expect(json).to.have.property('action');",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/attendance/next_action",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "attendance",
+                "next_action"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "basic",
+        "basic": [
+          {
+            "key": "password",
+            "value": "123456",
+            "type": "string"
+          },
+          {
+            "key": "username",
+            "value": "svlearning26@gmail.com",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "password",
+        "value": "123456",
+        "type": "string"
+      },
+      {
+        "key": "username",
+        "value": "svlearning26@gmail.com",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://cmms-api.prismworks.io"
+    }
+  ]
+}
